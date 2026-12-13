@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { stringify } from 'smol-toml';
-  import { Sparkles, HelpCircle, Check, AlertCircle, Loader2, FileText, Copy, Radio, Music, Video, Tv } from '@lucide/svelte';
+  import { Sparkles, HelpCircle, Check, AlertCircle, Loader2, FileText, Copy, Radio, Music, Video, Tv, Upload, X, Image } from '@lucide/svelte';
   import YoutubeIcon from './YoutubeIcon.svelte';
   import type { FeedConfig } from '$lib/types/config';
   import { t } from '$lib/i18n';
@@ -10,11 +10,13 @@
   let {
     feed = null,
     isEdit = false,
+    initialFeedId = '',
     error = null,
     saving = false
   }: {
     feed?: FeedConfig | null;
     isEdit?: boolean;
+    initialFeedId?: string;
     error?: string | null;
     saving?: boolean;
   } = $props();
@@ -134,6 +136,85 @@
 
   // 5-2. 커스텀 팟캐스트 메타데이터 (custom) 풀스펙
   let customCoverArt = $state('');
+  let customCoverArtQuality = $state<'' | 'low' | 'high'>('');
+  let uploadingCover = $state(false);
+  let coverUploadError = $state<string | null>(null);
+  let coverUploadInfo = $state<{ key: string; storageType: string } | null>(null);
+  let coverPreviewBust = $state(0);
+  let coverPreviewFailed = $state(false);
+  let coverFileInput = $state<HTMLInputElement | null>(null);
+
+  let effectiveFeedId = $derived((isEdit ? initialFeedId : feedId).trim().toLowerCase());
+  let canUploadCover = $derived(/^[a-z0-9_]+$/.test(effectiveFeedId));
+  let coverPreviewUrl = $derived.by(() => {
+    const trimmed = customCoverArt.trim();
+    if (!trimmed) return '';
+    if (coverPreviewBust <= 0) return trimmed;
+    const sep = trimmed.includes('?') ? '&' : '?';
+    return `${trimmed}${sep}t=${coverPreviewBust}`;
+  });
+
+  async function handleCoverFileChange(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    coverUploadError = null;
+    if (!canUploadCover) {
+      coverUploadError = t('feedForm.customCoverNeedFeedId');
+      input.value = '';
+      return;
+    }
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowedTypes.includes(file.type)) {
+      coverUploadError = t('feedForm.customCoverInvalidType');
+      input.value = '';
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      coverUploadError = t('feedForm.customCoverTooLarge');
+      input.value = '';
+      return;
+    }
+
+    uploadingCover = true;
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch(`/api/feeds/${encodeURIComponent(effectiveFeedId)}/cover`, {
+        method: 'POST',
+        body: formData
+      });
+      const resData = await res.json().catch(() => ({}));
+      if (!res.ok || !resData.ok) {
+        coverUploadError = resData.error || t('feedForm.customCoverUploadError');
+        return;
+      }
+
+      customCoverArt = resData.url || '';
+      coverPreviewBust = Date.now();
+      coverPreviewFailed = false;
+      coverUploadInfo = {
+        key: resData.key || '',
+        storageType: resData.storageType || 'local'
+      };
+    } catch {
+      coverUploadError = t('feedForm.customCoverUploadError');
+    } finally {
+      uploadingCover = false;
+      input.value = '';
+    }
+  }
+
+  function clearCoverArt() {
+    customCoverArt = '';
+    coverUploadInfo = null;
+    coverUploadError = null;
+    coverPreviewFailed = false;
+  }
+
   let customTitle = $state('');
   let customDescription = $state('');
   let customAuthor = $state('');
@@ -235,6 +316,7 @@
 
       // 커스텀 메타데이터
       customCoverArt = targetFeed.custom?.cover_art || '';
+      customCoverArtQuality = (targetFeed.custom?.cover_art_quality as '' | 'low' | 'high') || '';
       customTitle = targetFeed.custom?.title || '';
       customDescription = targetFeed.custom?.description || '';
       customAuthor = targetFeed.custom?.author || '';
@@ -363,6 +445,7 @@
       filterDescription = '';
       filterNotDescription = '';
       customCoverArt = '';
+      customCoverArtQuality = '';
       customTitle = '';
       customDescription = '';
       customAuthor = '';
@@ -399,6 +482,7 @@
       filterDescription,
       filterNotDescription,
       customCoverArt,
+      customCoverArtQuality,
       customTitle,
       customDescription,
       customAuthor,
@@ -438,6 +522,7 @@
     filterDescription: '',
     filterNotDescription: '',
     customCoverArt: '',
+    customCoverArtQuality: '' as '' | 'low' | 'high',
     customTitle: '',
     customDescription: '',
     customAuthor: '',
@@ -511,6 +596,7 @@
   let isModifiedFilterDesc = $derived(filterDescription !== initial.filterDescription);
   let isModifiedFilterNotDesc = $derived(filterNotDescription !== initial.filterNotDescription);
   let isModifiedCover = $derived(customCoverArt !== initial.customCoverArt);
+  let isModifiedCoverArtQuality = $derived(customCoverArtQuality !== initial.customCoverArtQuality);
   let isModifiedCustomTitle = $derived(customTitle !== initial.customTitle);
   let isModifiedCustomDesc = $derived(customDescription !== initial.customDescription);
   let isModifiedAuthor = $derived(customAuthor !== initial.customAuthor);
@@ -518,6 +604,7 @@
   let isModifiedSubcategories = $derived(customSubcategories !== initial.customSubcategories);
   let isModifiedExplicit = $derived(customExplicit !== initial.customExplicit);
   let isModifiedLangTag = $derived(customLangTag !== initial.customLangTag);
+  let isModifiedOwnerName = $derived(customOwnerName !== initial.customOwnerName);
   let isModifiedOwnerEmail = $derived(customOwnerEmail !== initial.customOwnerEmail);
   let isModifiedLangPref = $derived(langPref !== initial.langPref || (langPref === 'custom' && customLang !== initial.customLang));
   let isModifiedPlayerClient = $derived(playerClient !== initial.playerClient || (playerClient === 'custom' && customClient !== initial.customClient));
@@ -543,6 +630,7 @@
       isModifiedFilterDesc,
       isModifiedFilterNotDesc,
       isModifiedCover,
+      isModifiedCoverArtQuality,
       isModifiedCustomTitle,
       isModifiedCustomDesc,
       isModifiedAuthor,
@@ -550,6 +638,7 @@
       isModifiedSubcategories,
       isModifiedExplicit,
       isModifiedLangTag,
+      isModifiedOwnerName,
       isModifiedOwnerEmail,
       isModifiedLangPref,
       isModifiedPlayerClient,
@@ -648,7 +737,7 @@
   let previewDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 
   function buildCurrentFeedPayload(): { fId: string; fObj: Record<string, unknown> } {
-    const fId = feedId.trim() || (feed ? 'feed' : 'my_feed');
+    const fId = effectiveFeedId || (feed ? 'feed' : 'my_feed');
     const fObj: Record<string, unknown> = {
       url: url || 'https://www.youtube.com/...',
       format,
@@ -680,6 +769,7 @@
     // custom 객체 (값 있는 것만 포함)
     const customObj: Record<string, unknown> = {};
     if (customCoverArt.trim()) customObj.cover_art = customCoverArt.trim();
+    if (customCoverArtQuality) customObj.cover_art_quality = customCoverArtQuality;
     if (customTitle.trim()) customObj.title = customTitle.trim();
     if (customDescription.trim()) customObj.description = customDescription.trim();
     if (customAuthor.trim()) customObj.author = customAuthor.trim();
@@ -1262,16 +1352,107 @@
       </summary>
 
       <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-800/80">
-        <div class="md:col-span-2">
-          <label for="customCoverArt" class="block text-xs font-medium text-slate-300 mb-1">{t('feedForm.customCoverLabel')}</label>
-          <input
-            id="customCoverArt"
-            name="customCoverArt"
-            type="url"
-            bind:value={customCoverArt}
-            placeholder={t('feedForm.customCoverPlaceholder')}
-            class="block w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-slate-100 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
-          />
+        <div class="md:col-span-2 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="customCoverArt" class="block text-xs font-medium text-slate-300">
+              {t('feedForm.customCoverLabel')}
+              {#if isModifiedCover}
+                <span class="inline-flex items-center text-[10px] font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 rounded-md ml-1.5">
+                  {t('common.modified')}
+                </span>
+              {/if}
+            </label>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="customCoverArt"
+              name="customCoverArt"
+              type="url"
+              bind:value={customCoverArt}
+              oninput={() => {
+                coverPreviewFailed = false;
+                coverUploadInfo = null;
+                coverUploadError = null;
+              }}
+              placeholder={t('feedForm.customCoverPlaceholder')}
+              class="flex-1 min-w-0 px-3 py-2 bg-slate-950 border {isModifiedCover ? 'border-amber-500/50 focus:ring-amber-500' : 'border-slate-700 focus:ring-indigo-500'} rounded-lg text-slate-100 text-xs focus:outline-none focus:ring-1"
+            />
+            <input
+              bind:this={coverFileInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onchange={handleCoverFileChange}
+              class="hidden"
+            />
+            <button
+              type="button"
+              disabled={uploadingCover || !canUploadCover}
+              onclick={() => coverFileInput?.click()}
+              title={!canUploadCover ? t('feedForm.customCoverNeedFeedId') : t('feedForm.customCoverUpload')}
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0 cursor-pointer"
+            >
+              {#if uploadingCover}
+                <Loader2 class="w-3.5 h-3.5 animate-spin" />
+                <span>{t('feedForm.customCoverUploading')}</span>
+              {:else}
+                <Upload class="w-3.5 h-3.5" />
+                <span>{t('feedForm.customCoverUpload')}</span>
+              {/if}
+            </button>
+          </div>
+
+          {#if !canUploadCover && !isEdit}
+            <p class="text-[11px] text-amber-400/90">{t('feedForm.customCoverNeedFeedId')}</p>
+          {:else}
+            <p class="text-[11px] text-slate-500">{t('feedForm.customCoverHelp')}</p>
+          {/if}
+
+          {#if coverUploadError}
+            <div class="flex items-center gap-1.5 text-[11px] text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-2.5 py-1.5">
+              <AlertCircle class="w-3.5 h-3.5 shrink-0" />
+              <span>{coverUploadError}</span>
+            </div>
+          {/if}
+
+          {#if customCoverArt.trim()}
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80">
+              <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-900 border border-slate-800 shrink-0 flex items-center justify-center">
+                {#if !coverPreviewFailed}
+                  <img
+                    src={coverPreviewUrl}
+                    alt="Cover preview"
+                    onerror={() => (coverPreviewFailed = true)}
+                    class="w-full h-full object-cover"
+                  />
+                {:else}
+                  <Image class="w-6 h-6 text-slate-600" />
+                {/if}
+              </div>
+              <div class="flex-1 min-w-0 space-y-1">
+                {#if coverUploadInfo}
+                  <div class="flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium">
+                    <Check class="w-3.5 h-3.5 shrink-0" />
+                    <span>{t('feedForm.customCoverUploadSuccess')}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px] uppercase">
+                      {coverUploadInfo.storageType}
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 font-mono truncate">{coverUploadInfo.key}</p>
+                {:else}
+                  <p class="text-[11px] text-slate-400 font-mono truncate">{customCoverArt}</p>
+                {/if}
+              </div>
+              <button
+                type="button"
+                onclick={clearCoverArt}
+                title={t('feedForm.customCoverRemove')}
+                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors shrink-0 cursor-pointer"
+              >
+                <X class="w-4 h-4" />
+              </button>
+            </div>
+          {/if}
         </div>
 
         <div>
@@ -1347,14 +1528,61 @@
         </div>
 
         <div>
-          <label for="customOwnerEmail" class="block text-xs font-medium text-slate-300 mb-1">{t('feedForm.customOwnerEmailLabel')}</label>
+          <label for="customCoverArtQuality" class="block text-xs font-medium text-slate-300 mb-1">
+            {t('feedForm.customCoverQualityLabel')}
+            {#if isModifiedCoverArtQuality}
+              <span class="inline-flex items-center text-[10px] font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 rounded-md ml-1.5">
+                {t('common.modified')}
+              </span>
+            {/if}
+          </label>
+          <select
+            id="customCoverArtQuality"
+            name="customCoverArtQuality"
+            bind:value={customCoverArtQuality}
+            class="block w-full px-3 py-2 bg-slate-950 border {isModifiedCoverArtQuality ? 'border-amber-500/50 focus:ring-amber-500' : 'border-slate-700 focus:ring-indigo-500'} rounded-lg text-slate-100 text-xs focus:outline-none focus:ring-1"
+          >
+            <option value="">{t('feedForm.customCoverQualityDefault')}</option>
+            <option value="high">{t('feedForm.customCoverQualityHigh')}</option>
+            <option value="low">{t('feedForm.customCoverQualityLow')}</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="customOwnerName" class="block text-xs font-medium text-slate-300 mb-1">
+            {t('feedForm.customOwnerNameLabel')}
+            {#if isModifiedOwnerName}
+              <span class="inline-flex items-center text-[10px] font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 rounded-md ml-1.5">
+                {t('common.modified')}
+              </span>
+            {/if}
+          </label>
+          <input
+            id="customOwnerName"
+            name="customOwnerName"
+            type="text"
+            bind:value={customOwnerName}
+            placeholder={t('feedForm.customOwnerNamePlaceholder')}
+            class="block w-full px-3 py-2 bg-slate-950 border {isModifiedOwnerName ? 'border-amber-500/50 focus:ring-amber-500' : 'border-slate-700 focus:ring-indigo-500'} rounded-lg text-slate-100 text-xs focus:outline-none focus:ring-1"
+          />
+        </div>
+
+        <div>
+          <label for="customOwnerEmail" class="block text-xs font-medium text-slate-300 mb-1">
+            {t('feedForm.customOwnerEmailLabel')}
+            {#if isModifiedOwnerEmail}
+              <span class="inline-flex items-center text-[10px] font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 rounded-md ml-1.5">
+                {t('common.modified')}
+              </span>
+            {/if}
+          </label>
           <input
             id="customOwnerEmail"
             name="customOwnerEmail"
             type="email"
             bind:value={customOwnerEmail}
             placeholder={t('feedForm.customOwnerEmailPlaceholder')}
-            class="block w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-slate-100 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            class="block w-full px-3 py-2 bg-slate-950 border {isModifiedOwnerEmail ? 'border-amber-500/50 focus:ring-amber-500' : 'border-slate-700 focus:ring-indigo-500'} rounded-lg text-slate-100 text-xs focus:outline-none focus:ring-1"
           />
         </div>
 

@@ -35,6 +35,11 @@ export function parseFeedFormData(formData: FormData): { feedId: string; feed: F
 
   // custom
   const customCoverArt = formData.get('customCoverArt')?.toString().trim() || undefined;
+  const customCoverArtQualityRaw = formData.get('customCoverArtQuality')?.toString().trim();
+  const customCoverArtQuality =
+    customCoverArtQualityRaw === 'low' || customCoverArtQualityRaw === 'high'
+      ? (customCoverArtQualityRaw as 'low' | 'high')
+      : undefined;
   const customTitle = formData.get('customTitle')?.toString().trim() || undefined;
   const customDescription = formData.get('customDescription')?.toString().trim() || undefined;
   const customAuthor = formData.get('customAuthor')?.toString().trim() || undefined;
@@ -50,6 +55,7 @@ export function parseFeedFormData(formData: FormData): { feedId: string; feed: F
 
   const custom = {
     cover_art: customCoverArt,
+    cover_art_quality: customCoverArtQuality,
     title: customTitle,
     description: customDescription,
     author: customAuthor,

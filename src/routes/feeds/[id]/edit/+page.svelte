@@ -129,7 +129,7 @@
   {/if}
 
   <form onsubmit={handleSubmit} class="space-y-6">
-    <FeedForm bind:this={feedFormRef} feed={data.feed} isEdit={true} error={errorMessage} {saving} />
+    <FeedForm bind:this={feedFormRef} feed={data.feed} isEdit={true} initialFeedId={data.feedId} error={errorMessage} {saving} />
 
     <!-- 제출 버튼 -->
     <div class="flex items-center justify-end gap-3 pt-2">

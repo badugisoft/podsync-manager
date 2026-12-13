@@ -136,27 +136,24 @@ func HandlePreviewToml(w http.ResponseWriter, r *http.Request) {
 		if feedID == "" {
 			feedID = "feed_id"
 		}
-		wrapper := map[string]any{
-			"feeds": map[string]any{
-				feedID: payload.Feed,
-			},
-		}
-		b, err := toml.Marshal(wrapper)
+		_, existingRaw, _ := config.LoadConfig()
+		tomlStr, err := config.MarshalFeedSnippetPreservingOrder(existingRaw, feedID, payload.Feed)
 		if err != nil {
 			JSONError(w, http.StatusInternalServerError, "Failed to marshal TOML: "+err.Error())
 			return
 		}
-		JSON(w, http.StatusOK, map[string]any{"ok": true, "toml": string(b)})
+		JSON(w, http.StatusOK, map[string]any{"ok": true, "toml": tomlStr})
 		return
 	}
 
 	if payload.Config != nil {
-		b, err := toml.Marshal(payload.Config)
+		_, existingRaw, _ := config.LoadConfig()
+		tomlStr, err := config.MarshalPreservingOrder(existingRaw, payload.Config)
 		if err != nil {
 			JSONError(w, http.StatusInternalServerError, "Failed to marshal TOML: "+err.Error())
 			return
 		}
-		JSON(w, http.StatusOK, map[string]any{"ok": true, "toml": string(b)})
+		JSON(w, http.StatusOK, map[string]any{"ok": true, "toml": tomlStr})
 		return
 	}
 

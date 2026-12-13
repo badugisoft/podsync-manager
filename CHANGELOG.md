@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Internal cover image upload (`_covers/<feed_id>.<ext>`) supporting both local disk and S3 storage, with preview and upload UI in `FeedForm.svelte` across all 7 locales.
+- `custom.cover_art_quality` and `custom.owner_name` fields in `FeedForm.svelte` and `feedPayload.ts`.
+
+### Fixed
+- Preserved existing `config.toml` section order, feed order, key order, comments, and untouched entry formatting during config saves and TOML previews.
+
 ## [v0.2.11] - 2026-11-23
 
 ### Added

@@ -97,13 +97,14 @@ func LoadConfig() (*PodsyncConfig, string, error) {
 	return cfg, string(data), nil
 }
 
-// SaveConfig marshals the config to TOML and writes it with backup.
+// SaveConfig marshals the config to TOML while preserving existing order/comments and writes it with backup.
 func SaveConfig(cfg *PodsyncConfig) error {
-	b, err := toml.Marshal(cfg)
+	existingBytes, _ := os.ReadFile(GetConfigPath())
+	rawToml, err := MarshalPreservingOrder(string(existingBytes), cfg)
 	if err != nil {
 		return err
 	}
-	return SaveRawToml(string(b))
+	return SaveRawToml(rawToml)
 }
 
 // SaveRawToml saves the raw TOML string to config.toml, keeping .bak and .applied.
