@@ -564,5 +564,36 @@ export default {
     deletePartial: '{deleted} 件削除しましたが、{failed} 件の削除に失敗しました。',
     scanFailed: 'ストレージのスキャンに失敗しました。',
     deleteFailed: '選択したファイルの削除に失敗しました。'
+  },
+  footer: {
+    githubPages: 'ウェブサイト',
+    githubRepo: 'GitHub リポジトリ',
+    changelog: '変更履歴',
+    versionTooltip: '現在のバージョンと変更履歴を表示'
+  },
+  changelog: {
+    title: 'バージョンと変更履歴',
+    subtitle: '現在のアプリケーションバージョンとリリース履歴です。',
+    currentVersion: '現在のバージョン',
+    currentBadge: '現在',
+    unreleasedBadge: '未リリース',
+    releasedOn: '{date} リリース',
+    compareChanges: '変更を比較',
+    viewRelease: 'リリースを見る',
+    githubPages: 'ウェブサイト',
+    githubRepo: 'GitHub リポジトリ',
+    allReleases: 'リリース一覧',
+    totalReleases: '{count} 件のリリース',
+    empty: '変更履歴がありません。',
+    backToDashboard: 'ダッシュボードに戻る',
+    categories: {
+      added: '追加',
+      changed: '変更',
+      fixed: '修正',
+      removed: '削除',
+      performance: 'パフォーマンス',
+      security: 'セキュリティ',
+      deprecated: '非推奨'
+    }
   }
 } as const;

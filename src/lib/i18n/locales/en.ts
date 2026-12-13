@@ -564,5 +564,36 @@ export default {
     deletePartial: 'Deleted {deleted} file(s), but {failed} failed.',
     scanFailed: 'Failed to scan storage for disconnected files.',
     deleteFailed: 'Failed to delete selected files.'
+  },
+  footer: {
+    githubPages: 'Website',
+    githubRepo: 'GitHub Repository',
+    changelog: 'Changelog',
+    versionTooltip: 'View current version and changelog'
+  },
+  changelog: {
+    title: 'Version & Changelog',
+    subtitle: 'Current application version and release history.',
+    currentVersion: 'Current Version',
+    currentBadge: 'Current',
+    unreleasedBadge: 'Unreleased',
+    releasedOn: 'Released {date}',
+    compareChanges: 'Compare changes',
+    viewRelease: 'View release',
+    githubPages: 'Website',
+    githubRepo: 'GitHub Repository',
+    allReleases: 'Releases',
+    totalReleases: '{count} releases',
+    empty: 'No changelog entries available.',
+    backToDashboard: 'Back to Dashboard',
+    categories: {
+      added: 'Added',
+      changed: 'Changed',
+      fixed: 'Fixed',
+      removed: 'Removed',
+      performance: 'Performance',
+      security: 'Security',
+      deprecated: 'Deprecated'
+    }
   }
 } as const;

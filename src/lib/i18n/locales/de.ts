@@ -561,5 +561,36 @@ export default {
     deletePartial: '{deleted} Datei(en) gelöscht, {failed} fehlgeschlagen.',
     scanFailed: 'Speicher-Scan fehlgeschlagen.',
     deleteFailed: 'Löschen der ausgewählten Dateien fehlgeschlagen.'
+  },
+  footer: {
+    githubPages: 'Website',
+    githubRepo: 'GitHub-Repository',
+    changelog: 'Änderungsprotokoll',
+    versionTooltip: 'Aktuelle Version und Änderungsprotokoll anzeigen'
+  },
+  changelog: {
+    title: 'Version & Änderungsprotokoll',
+    subtitle: 'Aktuelle Anwendungsversion und Veröffentlichungsverlauf.',
+    currentVersion: 'Aktuelle Version',
+    currentBadge: 'Aktuell',
+    unreleasedBadge: 'Unveröffentlicht',
+    releasedOn: 'Veröffentlicht am {date}',
+    compareChanges: 'Änderungen vergleichen',
+    viewRelease: 'Release anzeigen',
+    githubPages: 'Website',
+    githubRepo: 'GitHub-Repository',
+    allReleases: 'Veröffentlichungen',
+    totalReleases: '{count} Releases',
+    empty: 'Keine Einträge im Änderungsprotokoll vorhanden.',
+    backToDashboard: 'Zurück zum Dashboard',
+    categories: {
+      added: 'Hinzugefügt',
+      changed: 'Geändert',
+      fixed: 'Behoben',
+      removed: 'Entfernt',
+      performance: 'Leistung',
+      security: 'Sicherheit',
+      deprecated: 'Veraltet'
+    }
   }
 } as const;

@@ -564,5 +564,36 @@ export default {
     deletePartial: '已删除 {deleted} 个文件，{failed} 个失败。',
     scanFailed: '扫描存储失效文件失败。',
     deleteFailed: '删除所选文件失败。'
+  },
+  footer: {
+    githubPages: '网站',
+    githubRepo: 'GitHub 仓库',
+    changelog: '更新日志',
+    versionTooltip: '查看当前版本和更新日志'
+  },
+  changelog: {
+    title: '版本与更新日志',
+    subtitle: '当前应用版本与历史发布记录。',
+    currentVersion: '当前版本',
+    currentBadge: '当前',
+    unreleasedBadge: '未发布',
+    releasedOn: '发布于 {date}',
+    compareChanges: '对比变更',
+    viewRelease: '查看发布',
+    githubPages: '网站',
+    githubRepo: 'GitHub 仓库',
+    allReleases: '所有版本',
+    totalReleases: '共 {count} 个版本',
+    empty: '暂无更新日志。',
+    backToDashboard: '返回仪表板',
+    categories: {
+      added: '新增',
+      changed: '变更',
+      fixed: '修复',
+      removed: '移除',
+      performance: '性能优化',
+      security: '安全',
+      deprecated: '已弃用'
+    }
   }
 } as const;

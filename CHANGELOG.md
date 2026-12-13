@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Added global footer with app version badge, changelog link, website link, and GitHub repository link, along with a dedicated `/changelog` page displaying the current version and parsed release history across all 7 locales.
+
 ## [v0.2.12] - 2026-12-13
 
 ### Added

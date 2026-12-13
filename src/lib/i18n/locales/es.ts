@@ -561,5 +561,36 @@ export default {
     deletePartial: 'Se eliminaron {deleted} archivo(s), pero fallaron {failed}.',
     scanFailed: 'Error al escanear archivos desconectados.',
     deleteFailed: 'Error al eliminar los archivos seleccionados.'
+  },
+  footer: {
+    githubPages: 'Sitio web',
+    githubRepo: 'Repositorio GitHub',
+    changelog: 'Historial de cambios',
+    versionTooltip: 'Ver versión actual e historial de cambios'
+  },
+  changelog: {
+    title: 'Versión e historial de cambios',
+    subtitle: 'Versión actual de la aplicación e historial de lanzamientos.',
+    currentVersion: 'Versión actual',
+    currentBadge: 'Actual',
+    unreleasedBadge: 'Sin publicar',
+    releasedOn: 'Publicado el {date}',
+    compareChanges: 'Comparar cambios',
+    viewRelease: 'Ver lanzamiento',
+    githubPages: 'Sitio web',
+    githubRepo: 'Repositorio GitHub',
+    allReleases: 'Lanzamientos',
+    totalReleases: '{count} lanzamientos',
+    empty: 'No hay entradas en el historial de cambios.',
+    backToDashboard: 'Volver al panel',
+    categories: {
+      added: 'Añadido',
+      changed: 'Cambiado',
+      fixed: 'Corregido',
+      removed: 'Eliminado',
+      performance: 'Rendimiento',
+      security: 'Seguridad',
+      deprecated: 'Obsoleto'
+    }
   }
 } as const;

@@ -561,5 +561,36 @@ export default {
     deletePartial: '{deleted} fichier(s) supprimé(s), {failed} échec(s).',
     scanFailed: 'Échec de l’analyse du stockage.',
     deleteFailed: 'Échec de la suppression des fichiers sélectionnés.'
+  },
+  footer: {
+    githubPages: 'Site web',
+    githubRepo: 'Dépôt GitHub',
+    changelog: 'Journal des modifications',
+    versionTooltip: 'Voir la version actuelle et le journal des modifications'
+  },
+  changelog: {
+    title: 'Version et journal des modifications',
+    subtitle: 'Version actuelle de l’application et historique des publications.',
+    currentVersion: 'Version actuelle',
+    currentBadge: 'Actuelle',
+    unreleasedBadge: 'À paraître',
+    releasedOn: 'Publié le {date}',
+    compareChanges: 'Comparer les changements',
+    viewRelease: 'Voir la publication',
+    githubPages: 'Site web',
+    githubRepo: 'Dépôt GitHub',
+    allReleases: 'Publications',
+    totalReleases: '{count} publications',
+    empty: 'Aucune entrée de journal des modifications disponible.',
+    backToDashboard: 'Retour au tableau de bord',
+    categories: {
+      added: 'Ajouté',
+      changed: 'Modifié',
+      fixed: 'Corrigé',
+      removed: 'Supprimé',
+      performance: 'Performance',
+      security: 'Sécurité',
+      deprecated: 'Obsolète'
+    }
   }
 } as const;

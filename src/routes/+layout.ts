@@ -1,11 +1,13 @@
 import type { LayoutLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
+import pkg from '../../package.json';
 
 export const ssr = false;
 export const prerender = false;
 
 export const load: LayoutLoad = async ({ fetch, url }) => {
   const isLoginPage = url.pathname.startsWith('/login');
+  let appVersion = pkg.version;
 
   let me: { authenticated: boolean; username?: string } = { authenticated: false };
   try {
@@ -30,7 +32,8 @@ export const load: LayoutLoad = async ({ fetch, url }) => {
       user: null,
       container: { name: 'podsync', status: 'unknown' },
       hasPendingChanges: false,
-      hostname: 'http://localhost:8080'
+      hostname: 'http://localhost:8080',
+      appVersion
     };
   }
 
@@ -49,6 +52,9 @@ export const load: LayoutLoad = async ({ fetch, url }) => {
       const overview = await overviewRes.json();
       container = overview.container;
       hasPendingChanges = overview.hasChanges;
+      if (overview.version) {
+        appVersion = overview.version;
+      }
     }
 
     if (configRes.ok) {
@@ -65,6 +71,7 @@ export const load: LayoutLoad = async ({ fetch, url }) => {
     user: { username: me.username },
     container,
     hasPendingChanges,
-    hostname
+    hostname,
+    appVersion
   };
 };

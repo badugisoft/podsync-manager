@@ -564,5 +564,36 @@ export default {
     deletePartial: '{deleted}개 파일을 삭제했으나 {failed}개 삭제에 실패했습니다.',
     scanFailed: '연결 끊긴 파일 스캔에 실패했습니다.',
     deleteFailed: '선택한 파일 삭제에 실패했습니다.'
+  },
+  footer: {
+    githubPages: '웹사이트',
+    githubRepo: 'GitHub 저장소',
+    changelog: '변경 이력',
+    versionTooltip: '현재 버전 및 변경 이력 보기'
+  },
+  changelog: {
+    title: '버전 및 변경 이력',
+    subtitle: '현재 애플리케이션 버전과 릴리즈별 변경 내역입니다.',
+    currentVersion: '현재 버전',
+    currentBadge: '현재 버전',
+    unreleasedBadge: '미출시',
+    releasedOn: '{date} 릴리즈',
+    compareChanges: '변경사항 비교',
+    viewRelease: '릴리즈 보기',
+    githubPages: '웹사이트',
+    githubRepo: 'GitHub 저장소',
+    allReleases: '전체 릴리즈',
+    totalReleases: '총 {count}개 릴리즈',
+    empty: '표시할 변경 이력이 없습니다.',
+    backToDashboard: '대시보드로 돌아가기',
+    categories: {
+      added: '추가됨',
+      changed: '변경됨',
+      fixed: '수정됨',
+      removed: '제거됨',
+      performance: '성능 개선',
+      security: '보안',
+      deprecated: '지원 중단 예정'
+    }
   }
 } as const;
