@@ -72,6 +72,8 @@ func NewRouter() *chi.Mux {
 			// Storage
 			protected.Post("/storage/calculate", HandleStorageCalculate)
 			protected.Get("/storage/calculate", HandleStorageCalculate)
+			protected.Get("/storage/orphans", HandleScanOrphanFiles)
+			protected.Post("/storage/orphans/delete", HandleDeleteOrphanFiles)
 		})
 	})
 

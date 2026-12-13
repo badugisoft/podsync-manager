@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Batch orphaned cover image (`_covers/*`) and podcast file cleanup scanner and modal with configurable recent-upload grace period protection and RSS `<guid>` mismatch distinction across local disk and S3 storage.
 - Internal cover image upload (`_covers/<feed_id>.<ext>`) supporting both local disk and S3 storage, with preview and upload UI in `FeedForm.svelte` across all 7 locales.
 - `custom.cover_art_quality` and `custom.owner_name` fields in `FeedForm.svelte` and `feedPayload.ts`.
 

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Plus, Radio, ExternalLink, HardDrive, Copy, Check, Clock, Layers, Filter, Download, Search, ArrowUpDown, X, Edit } from '@lucide/svelte';
+  import { Plus, Radio, ExternalLink, HardDrive, Copy, Check, Clock, Layers, Filter, Download, Search, ArrowUpDown, X, Edit, Trash2 } from '@lucide/svelte';
+  import StorageCleanupModal from '$lib/components/StorageCleanupModal.svelte';
   import YoutubeIcon from '$lib/components/YoutubeIcon.svelte';
   import RssIcon from '$lib/components/RssIcon.svelte';
   import { getNextSyncInfo } from '$lib/utils/schedule';
@@ -65,6 +66,7 @@
   });
 
   // S3 스토리지 용량 상태
+  let isCleanupModalOpen = $state(false);
   let calculatingStorage = $state(false);
   let storageStats = $state<{
     totalGigabytes: number;
@@ -148,13 +150,22 @@
           <HardDrive class="w-4 h-4 text-indigo-400" />
           <h3 class="text-xs font-semibold text-white">{t('home.storageUsage')}</h3>
         </div>
-        <button
-          onclick={handleCalculateStorage}
-          disabled={calculatingStorage}
-          class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors disabled:opacity-50"
-        >
-          {calculatingStorage ? t('home.storageCalculating') : t('home.storageCalculateBtn')}
-        </button>
+        <div class="flex items-center gap-2">
+          <button
+            onclick={() => (isCleanupModalOpen = true)}
+            class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors inline-flex items-center gap-1.5"
+          >
+            <Trash2 class="w-3.5 h-3.5 text-amber-400" />
+            <span>{t('home.storageCleanupBtn')}</span>
+          </button>
+          <button
+            onclick={handleCalculateStorage}
+            disabled={calculatingStorage}
+            class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors disabled:opacity-50"
+          >
+            {calculatingStorage ? t('home.storageCalculating') : t('home.storageCalculateBtn')}
+          </button>
+        </div>
       </div>
 
       <div class="mt-2.5">
@@ -394,3 +405,11 @@
     </div>
   {/if}
 </div>
+
+<StorageCleanupModal
+  isOpen={isCleanupModalOpen}
+  onClose={() => (isCleanupModalOpen = false)}
+  onCleanupComplete={() => {
+    if (storageStats) handleCalculateStorage();
+  }}
+/>

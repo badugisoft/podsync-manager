@@ -1,9 +1,11 @@
 package api
 
 import (
+	"encoding/json"
 	"io"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/badugisoft/podsync-manager/internal/storage"
@@ -142,5 +144,68 @@ func HandleDeleteFeedCover(w http.ResponseWriter, r *http.Request) {
 
 	JSON(w, http.StatusOK, map[string]any{
 		"ok": true,
+	})
+}
+
+func HandleScanOrphanFiles(w http.ResponseWriter, r *http.Request) {
+	graceMinutes := 60
+	if rawGrace := strings.TrimSpace(r.URL.Query().Get("graceMinutes")); rawGrace != "" {
+		if parsed, err := strconv.Atoi(rawGrace); err == nil {
+			graceMinutes = parsed
+		}
+	}
+
+	result, err := storage.ScanOrphanFiles(r.Context(), graceMinutes)
+	if err != nil {
+		status := http.StatusInternalServerError
+		if err.Error() == "ERR_S3_CREDENTIALS_MISSING" {
+			status = http.StatusBadRequest
+		}
+		JSON(w, status, map[string]any{
+			"ok":    false,
+			"error": err.Error(),
+			"code":  err.Error(),
+		})
+		return
+	}
+
+	w.Header().Set("Cache-Control", "no-store")
+	JSON(w, http.StatusOK, map[string]any{
+		"ok":     true,
+		"result": result,
+	})
+}
+
+func HandleDeleteOrphanFiles(w http.ResponseWriter, r *http.Request) {
+	var payload struct {
+		Keys []string `json:"keys"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil || len(payload.Keys) == 0 {
+		JSON(w, http.StatusBadRequest, map[string]any{
+			"ok":    false,
+			"error": "At least one file key is required",
+		})
+		return
+	}
+
+	res, err := storage.DeleteOrphanFiles(r.Context(), payload.Keys)
+	if err != nil {
+		status := http.StatusInternalServerError
+		if err.Error() == "ERR_S3_CREDENTIALS_MISSING" {
+			status = http.StatusBadRequest
+		}
+		JSON(w, status, map[string]any{
+			"ok":    false,
+			"error": err.Error(),
+			"code":  err.Error(),
+		})
+		return
+	}
+
+	JSON(w, http.StatusOK, map[string]any{
+		"ok":           true,
+		"deletedKeys":  res.DeletedKeys,
+		"failedKeys":   res.FailedKeys,
+		"deletedCount": res.DeletedCount,
 	})
 }
