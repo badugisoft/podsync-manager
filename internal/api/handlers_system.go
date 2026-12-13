@@ -48,7 +48,7 @@ func HandleSystemOverview(w http.ResponseWriter, r *http.Request) {
 		HasBackup:          config.HasBackupConfig(),
 		FeedsCount:         feedsCount,
 		MTime:              config.GetConfigMTime(),
-		Version:            "0.2.11",
+		Version:            "0.2.12",
 		PendingRedownloads: pendingStatus.Count,
 	})
 }

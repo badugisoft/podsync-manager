@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.2.12] - 2026-12-13
+
 ### Added
 - Batch orphaned cover image (`_covers/*`) and podcast file cleanup scanner and modal with configurable recent-upload grace period protection and RSS `<guid>` mismatch distinction across local disk and S3 storage.
 - Internal cover image upload (`_covers/<feed_id>.<ext>`) supporting both local disk and S3 storage, with preview and upload UI in `FeedForm.svelte` across all 7 locales.
@@ -104,7 +106,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial release of Podsync Manager.
 
-[Unreleased]: https://github.com/badugisoft/podsync-manager/compare/v0.2.11...HEAD
+[Unreleased]: https://github.com/badugisoft/podsync-manager/compare/v0.2.12...HEAD
+[v0.2.12]: https://github.com/badugisoft/podsync-manager/compare/v0.2.11...v0.2.12
 [v0.2.11]: https://github.com/badugisoft/podsync-manager/compare/v0.2.10...v0.2.11
 [v0.2.10]: https://github.com/badugisoft/podsync-manager/compare/v0.2.9...v0.2.10
 [v0.2.9]: https://github.com/badugisoft/podsync-manager/compare/v0.2.8...v0.2.9
